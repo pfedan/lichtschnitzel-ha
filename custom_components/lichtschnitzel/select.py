@@ -20,8 +20,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: LichtschnitzelConfigEntr
 
 class SceneSelect(LichtschnitzelEntity, SelectEntity):
     """Options are the lamp's scenes by name. The current option is the active scene. Once a screen
-    changed it is an extra option "<name> (geändert)", so the scene stays visible and choosing its
-    plain name loads it again."""
+    changed it is an extra option "<name> (geändert)" right after the scene, so the scene stays
+    visible, choosing its plain name loads it again and select.select_next goes on to the next scene.
+    The services lichtschnitzel.next_scene and previous_scene step from the active scene both ways."""
 
     _attr_translation_key = "scene"
     _attr_icon = "mdi:palette-swatch-variant"
@@ -40,7 +41,11 @@ class SceneSelect(LichtschnitzelEntity, SelectEntity):
     def options(self) -> list[str]:
         names = self.hub.scene_names()
         extra = self._modified_option()
-        return names + [extra] if extra and extra not in names else names
+        scene = self.hub.active_scene()
+        if not extra or extra in names or scene is None:
+            return names
+        at = names.index(scene["name"]) + 1
+        return names[:at] + [extra] + names[at:]
 
     @property
     def current_option(self) -> str | None:
@@ -80,3 +85,29 @@ class SceneSelect(LichtschnitzelEntity, SelectEntity):
                 translation_key="no_scene",
                 translation_placeholders={"scene": str(index if index is not None else name)},
             ) from err
+
+    async def async_next_scene(self, cycle: bool = True) -> None:
+        """Service lichtschnitzel.next_scene."""
+        await self._async_step_scene(1, cycle)
+
+    async def async_previous_scene(self, cycle: bool = True) -> None:
+        """Service lichtschnitzel.previous_scene."""
+        await self._async_step_scene(-1, cycle)
+
+    async def _async_step_scene(self, offset: int, cycle: bool) -> None:
+        """From the active scene, changed or not, to its neighbour in the lamp's list. Without an
+        active scene to the first, or the last. Without cycle it stays at the ends."""
+        scenes = self.hub.scenes.get("scenes", [])
+        if not scenes:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_scenes")
+        scene = self.hub.active_scene()
+        if scene is None:
+            target = scenes[0] if offset > 0 else scenes[-1]
+        else:
+            at = next(i for i, s in enumerate(scenes) if s["index"] == scene["index"]) + offset
+            if cycle:
+                at %= len(scenes)
+            elif not 0 <= at < len(scenes):
+                return  # at the end already
+            target = scenes[at]
+        await self.hub.async_activate_scene(index=target["index"])
