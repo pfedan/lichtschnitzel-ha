@@ -130,6 +130,26 @@
         }
       }
     },
+    "next_scene": {
+      "name": "Nächste Szene",
+      "description": "Schaltet die Lampe auf die Szene nach der aktiven, auch wenn deren Screens seither geändert wurden. Ohne aktive Szene auf die erste.",
+      "fields": {
+        "cycle": {
+          "name": "Im Kreis",
+          "description": "Nach der letzten Szene kommt wieder die erste (und vor der ersten die letzte). Aus: Am Ende bleibt sie stehen."
+        }
+      }
+    },
+    "previous_scene": {
+      "name": "Vorige Szene",
+      "description": "Schaltet die Lampe auf die Szene vor der aktiven, auch wenn deren Screens seither geändert wurden. Ohne aktive Szene auf die letzte.",
+      "fields": {
+        "cycle": {
+          "name": "Im Kreis",
+          "description": "Nach der letzten Szene kommt wieder die erste (und vor der ersten die letzte). Aus: Am Ende bleibt sie stehen."
+        }
+      }
+    },
     "notify": {
       "name": "Benachrichtigen",
       "description": "Zeigt ein kurzes Signal auf den gewählten Screens (Türklingel, Waschmaschine fertig), danach zeigt jeder Screen wieder genau das, was er vorher zeigte. Eine Screen-Leuchte meint diesen Screen, die Leuchte der Lampe alle Screens. Es erscheint auch, wenn ein Screen oder die Lampe aus ist.",
@@ -233,6 +253,9 @@
     },
     "no_scene": {
       "message": "Die Lampe hat keine Szene {scene}."
+    },
+    "no_scenes": {
+      "message": "Die Lampe hat noch keine Szenen."
     },
     "notify_unsupported": {
       "message": "Die Firmware der Lampe kann noch keine Benachrichtigungen und Anzeigen; bitte aktualisieren."

@@ -271,6 +271,8 @@ async def test_scenes(hass: HomeAssistant, lamp: FakeLamp, entry) -> None:
     sel = "select.testlampe_scene"
     await wait_for(hass, lambda: hass.states.get(sel) is not None and hass.states.get(sel).state != "unavailable")
     assert hass.states.get(sel).attributes["options"] == []
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call("lichtschnitzel", "next_scene", {"entity_id": sel}, blocking=True)
 
     # Scenes stored in the web UI arrive live.
     await lamp.store_scene(0, "Alltag")
@@ -291,7 +293,7 @@ async def test_scenes(hass: HomeAssistant, lamp: FakeLamp, entry) -> None:
     await lamp.patch_screen(0, {"brightness": 10})
     await lamp.status()
     await wait_for(hass, lambda: hass.states.get(sel).state == "Alltag (changed)")
-    assert hass.states.get(sel).attributes["options"] == ["Alltag", "Abend", "Alltag (changed)"]
+    assert hass.states.get(sel).attributes["options"] == ["Alltag", "Alltag (changed)", "Abend"]
     assert hass.states.get(sel).attributes["modified"] is True
     assert hass.states.get(sel).attributes["active"] == "Alltag"
     await hass.services.async_call("select", "select_option", {"entity_id": sel, "option": "Alltag (changed)"}, blocking=True)
@@ -314,6 +316,27 @@ async def test_scenes(hass: HomeAssistant, lamp: FakeLamp, entry) -> None:
         await hass.services.async_call("lichtschnitzel", "activate_scene", {"entity_id": sel, "name": "Party"}, blocking=True)
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call("lichtschnitzel", "activate_scene", {"entity_id": sel}, blocking=True)
+
+    # Stepping through the scenes (a remote's arrow keys), also from a changed scene.
+    await lamp.patch_screen(0, {"brightness": 20})
+    await lamp.status()
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Alltag (changed)")
+    await hass.services.async_call("lichtschnitzel", "next_scene", {"entity_id": sel}, blocking=True)
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Abend")
+    await hass.services.async_call("lichtschnitzel", "next_scene", {"entity_id": sel, "cycle": False}, blocking=True)
+    assert hass.states.get(sel).state == "Abend"  # the end stays
+    await hass.services.async_call("lichtschnitzel", "next_scene", {"entity_id": sel}, blocking=True)
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Alltag")
+    await hass.services.async_call("lichtschnitzel", "previous_scene", {"entity_id": sel}, blocking=True)
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Abend")
+    await hass.services.async_call("lichtschnitzel", "previous_scene", {"entity_id": sel}, blocking=True)
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Alltag")
+    # select.select_next of Home Assistant goes on from a changed scene, too.
+    await lamp.patch_screen(0, {"brightness": 30})
+    await lamp.status()
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Alltag (changed)")
+    await hass.services.async_call("select", "select_next", {"entity_id": sel}, blocking=True)
+    await wait_for(hass, lambda: hass.states.get(sel).state == "Abend")
 
 
 async def test_notify(hass: HomeAssistant, lamp: FakeLamp, entry) -> None:

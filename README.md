@@ -18,7 +18,7 @@ Ein Gerät pro Lampe, darin:
 | --- | --- | --- |
 | Lampe | `light` | Hauptschalter und Master-Helligkeit der Lampe. Aus pausiert alle Effekte. |
 | Screen *n* (oder sein Name) | `light` | An/Aus, Helligkeit, Effekt aus der Effektliste. Aus gibt die Effekt-Instanz frei, die Parameter bleiben gemerkt. |
-| Szene | `select` | Die Szenen der Lampe (benannte Sätze aller Screens) nach Name; Auswählen schaltet um. Hat sich seit dem Umschalten ein Screen geändert, zeigt sie keine Auswahl (Attribut `modified`), so lässt sich die Szene erneut wählen. |
+| Szene | `select` | Die Szenen der Lampe (benannte Sätze aller Screens) nach Name; Auswählen schaltet um. Hat sich seit dem Umschalten ein Screen geändert, zeigt sie „<Name> (geändert)“ (Attribut `modified`), so lässt sich die Szene erneut wählen. |
 | … nächstes Preset | `button` | `next-preset` des Screens; `unavailable`, wenn der Effekt keine Presets hat |
 | … gespiegelt, … default values | `switch`, `button` | Konfiguration je Screen |
 | Effektparameter | `number`, Farben als `light` | je Screen, Effekt und Parameter; standardmäßig deaktiviert, in der Entity-Liste einschalten |
@@ -71,6 +71,14 @@ data:
 ```
 
 Ändert sich danach ein Screen, zeigt die Entity die Szene weiter an, als „<Name> (geändert)“; die Szene mit ihrem Namen noch einmal wählen lädt sie neu. Der Knopf `button.<lampe>_szene_uberschreiben` speichert den momentanen Zustand in die zuletzt gewählte Szene (braucht das Passwort für `settings`, wenn eins gesetzt ist).
+
+Zum Durchschalten (etwa mit den Pfeiltasten einer Fernbedienung) gibt es `lichtschnitzel.next_scene` und `lichtschnitzel.previous_scene`. Sie gehen von der aktiven Szene aus, auch wenn sie geändert wurde, nach der letzten kommt wieder die erste (`cycle: false` bleibt am Ende stehen). `select.select_next` und `select.select_previous` gehen auch, die geänderte Szene steht in der Auswahl direkt hinter ihrer Szene; `select_previous` lädt dann aber erst die Szene selbst neu.
+
+```yaml
+action: lichtschnitzel.next_scene
+target:
+  entity_id: select.lampe_szene
+```
 
 Hauptschalter und Helligkeit der Lampe bleiben beim Umschalten, wie sie sind. Wie jede Änderung gilt eine Szene nach einem Neustart der Lampe erst, wenn sie gespeichert wurde („Zustand speichern“).
 

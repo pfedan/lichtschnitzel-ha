@@ -33,6 +33,28 @@ activate_scene:
       selector:
         text:
 
+next_scene:
+  target:
+    entity:
+      integration: lichtschnitzel
+      domain: select
+  fields:
+    cycle:
+      default: true
+      selector:
+        boolean:
+
+previous_scene:
+  target:
+    entity:
+      integration: lichtschnitzel
+      domain: select
+  fields:
+    cycle:
+      default: true
+      selector:
+        boolean:
+
 notify:
   target:
     entity:

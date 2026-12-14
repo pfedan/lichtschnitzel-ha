@@ -130,6 +130,26 @@
         }
       }
     },
+    "next_scene": {
+      "name": "Next scene",
+      "description": "Switches the lamp to the scene after the active one, also when its screens were changed since. Without an active scene to the first.",
+      "fields": {
+        "cycle": {
+          "name": "Cycle",
+          "description": "After the last scene comes the first again (and before the first the last). Off: it stays at the end."
+        }
+      }
+    },
+    "previous_scene": {
+      "name": "Previous scene",
+      "description": "Switches the lamp to the scene before the active one, also when its screens were changed since. Without an active scene to the last.",
+      "fields": {
+        "cycle": {
+          "name": "Cycle",
+          "description": "After the last scene comes the first again (and before the first the last). Off: it stays at the end."
+        }
+      }
+    },
     "notify": {
       "name": "Notify",
       "description": "Shows a short signal on the chosen screens (doorbell, washer done), then every screen shows what it showed before. A screen light targets that screen, the lamp's own light all screens. It also shows while a screen or the lamp is off.",
@@ -233,6 +253,9 @@
     },
     "no_scene": {
       "message": "The lamp has no scene {scene}."
+    },
+    "no_scenes": {
+      "message": "The lamp has no scenes yet."
     },
     "notify_unsupported": {
       "message": "The lamp's firmware has no notifications or indicators yet; update it."

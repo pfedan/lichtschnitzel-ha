@@ -57,6 +57,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         },
         func="async_activate_scene",
     )
+    for name in ("next_scene", "previous_scene"):
+        async_register_platform_entity_service(
+            hass,
+            DOMAIN,
+            name,
+            entity_domain=SELECT_DOMAIN,
+            schema={vol.Optional("cycle", default=True): cv.boolean},
+            func=f"async_{name}",
+        )
     look = {
         vol.Optional("rgb_color"): vol.All(vol.ExactSequence((cv.byte, cv.byte, cv.byte)), vol.Coerce(tuple)),
         vol.Optional("brightness_pct"): vol.All(vol.Coerce(float), vol.Range(min=0, max=100)),
